@@ -68,6 +68,6 @@ A person has to be able to read and audit everything here.
 
 - The root holds the public module in `main.tf`, `variables.tf`, `outputs.tf` and `versions.tf`.
 - `.github/` holds CI, linter settings, dependency updates, ownership and issue templates.
-- `docs/` holds contributor and upgrade guidance, planned work and the generated provider report in `SCHEMA.md`.
+- `docs/` holds contributor and upgrade guidance, planned work, resource ownership in `ARCHITECTURE.md` and the generated `SCHEMA.md`.
 - `examples/basic/` creates an unattached volume. `examples/full/` attaches a formatted volume to a server in the same location.
 - `tests/` covers attachment defaults, explicit detachment and labels. `tests/setup/` supplies a computed server ID.

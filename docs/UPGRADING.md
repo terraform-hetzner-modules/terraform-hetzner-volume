@@ -53,5 +53,5 @@ The included `moved` block migrates `hcloud_volume_attachment.current` to
 when configuration is unchanged; inspect the plan before applying the migration.
 
 `labels` is now configurable. `format = null` leaves a new volume unformatted. Volume creation always
-uses `location`; server assignment and automount remain owned by the separate attachment resource.
+uses `location`.
 New `volume` and nullable `attachment` outputs expose complete provider attributes.
