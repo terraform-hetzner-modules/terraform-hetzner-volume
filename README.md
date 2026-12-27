@@ -32,7 +32,10 @@ Set `attach = true` and provide `server_id` to manage a separate volume attachme
 `attach` value when the server ID is computed. An unattached volume can be managed independently of a
 server; the attachment and server must be compatible with the volume's location.
 
-`format` selects initial filesystem formatting. `automount` controls automatic mounting when attached;
+Setting `attach = false` detaches the server and keeps the volume. The module always creates the volume
+in `location`. Changing the location can replace the volume.
+
+Set `format = null` to leave a new volume unformatted. `automount` controls automatic mounting when attached;
 with `automount = false`, configure the operating system yourself. Resizing storage may also require
 filesystem changes. Review replacement and destruction plans before changing storage settings or
 removing a volume, and disable deletion protection deliberately when deletion is intended.
@@ -91,8 +94,8 @@ removing a volume, and disable deletion protection deliberately when deletion is
 
 ## Contributing
 
-See [CONTRIBUTING.md](docs/CONTRIBUTING.md) for local checks and contribution guidelines, and
-[UPGRADING.md](docs/UPGRADING.md) for compatibility and live acceptance checks.
+Read the [upgrade guide](docs/UPGRADING.md) before changing versions.
+See the [contribution guide](docs/CONTRIBUTING.md#development-checks) for development checks and live acceptance.
 The [architecture guide](docs/ARCHITECTURE.md) explains resource ownership and omissions.
 The [generated schema report](docs/SCHEMA.md) lists the provider fields.
 

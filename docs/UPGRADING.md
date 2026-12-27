@@ -1,57 +1,37 @@
-# Maintenance and upgrade guide
+# Upgrading `terraform-hetzner-volume`
 
-This module requires Terraform >= 1.7 and `hetznercloud/hcloud ~> 1.70`.
-The test matrix covers Terraform 1.7.5/1.16.6 and OpenTofu 1.8.8/1.13.1.
-These are module compatibility tests; older engines are not necessarily in the provider's own supported test matrix.
+This module requires Terraform or OpenTofu `>= 1.7` and `hetznercloud/hcloud ~> 1.70`.
 
-## Before upgrading
+## Before you upgrade
 
-Back up the root configuration's state and commit its dependency lock file. Upgrade the module source
-and run `terraform init -upgrade` (or `tofu init -upgrade`). Review the plan before applying it.
-Child module lock files do not constrain the consuming root configuration.
-Terraform may silently discard unknown object properties. Check property names against the generated input documentation.
+1. Back up the state of the root configuration that calls the module.
+2. Commit its `.terraform.lock.hcl`. A child module's lock file does not constrain the root.
+3. Change the module version in the root configuration.
+4. Run `terraform init -upgrade` or `tofu init -upgrade`.
+5. Run `terraform plan` or `tofu plan`. Review the plan and the lock file changes before applying anything.
 
-Document changes to engine or provider requirements, inputs, defaults, outputs and resource addresses.
-Release incompatible changes in a new major version. Provide `moved` blocks or explicit migration
-instructions when addresses change. Check the plan for volume replacement before changing immutable
-properties such as the location.
+Check property names against the [documented inputs](../README.md#inputs). Terraform can silently discard
+unknown properties when converting a value to an object.
 
-## Checks
+Keep the volume in its current location. Changing the location can replace it.
 
-Run `terraform init -backend=false`, `terraform validate`, and `terraform test`
-(or the equivalent `tofu` commands). Initialize and validate the examples and
-the `tests/setup/` helper separately. CI discovers these directories from tracked Terraform files.
-Tests mock the `hcloud` provider.
-No cloud credentials are needed and no real infrastructure is created.
+The upgrade steps have not been tested in a live Hetzner project.
 
-Before a production release, exercise creation, a second no-change plan, updates, and teardown in a
-disposable Hetzner project. Mocks do not verify live API behavior, quotas, or capacity.
+## From v1 to v2
 
-## Provider coverage maintenance
+| v1                                 | v2                                                                                     |
+| ---------------------------------- | -------------------------------------------------------------------------------------- |
+| Engine `>= 1.0`                    | `>= 1.7`                                                                               |
+| `hetznercloud/hcloud ~> 1.49`      | `hetznercloud/hcloud ~> 1.70`                                                          |
+| Known non-null `server_id`         | Attachment remains automatic.                                                          |
+| `server_id` unknown until apply    | Set `attach = true` so Terraform knows the attachment count at plan time.              |
+| Omitted or null `server_id`        | Leave `attach` unset to create an unattached volume. v1 always declared an attachment. |
+| `hcloud_volume_attachment.current` | `hcloud_volume_attachment.current[0]` via the included `moved` block.                  |
 
-Formr generates the [schema report](SCHEMA.md). With the module initialized,
-run `formr schema . -o docs/SCHEMA.md` to regenerate it and
-`formr check . --report docs/SCHEMA.md` to check for drift. Use the same engine
-and provider selections recorded in the report's provenance.
+The volume keeps its address, `hcloud_volume.current`. Keep the `moved` block in any downstream copy.
+With the same server and volume, expect the attachment address to move without any change to the resources.
+Stop if the plan replaces the volume or detaches an attachment you intend to keep.
 
-The current default policy checks inventory completeness and unresolved
-analysis. Strict interface coverage and exception annotations are not yet
-implemented, so a passing default check does not approve omitted fields.
-
-Regenerate README inputs/outputs with `terraform-docs -c .github/linters/.terraform-docs.yml .`.
-Resource IDs remain provider-managed. Deprecated fields are not reintroduced as new inputs.
-
-## Volume changes
-
-`server_id = null` now creates an unattached volume as originally documented. For existing callers with
-a known non-null server ID, attachment remains automatic. Set `attach = true` explicitly when the ID is
-computed during the same apply; this makes the resource count knowable at plan time. `attach = false`
-detaches an existing attachment, while retaining the volume.
-
-The included `moved` block migrates `hcloud_volume_attachment.current` to
-`hcloud_volume_attachment.current[0]`. Keep it in downstream copies. During integration testing, confirm that an existing volume and attachment produce no resource changes
-when configuration is unchanged; inspect the plan before applying the migration.
-
-`labels` is now configurable. `format = null` leaves a new volume unformatted. Volume creation always
-uses `location`.
-New `volume` and nullable `attachment` outputs expose complete provider attributes.
+Check consumers of `volume_attachment_id` and `volume_attachment_server_id`. Both return null without an
+attachment. The new `volume` and nullable `attachment` outputs expose the complete provider objects.
+Review the new `labels` input and set any existing labels you want to retain.
