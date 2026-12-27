@@ -1,6 +1,6 @@
-# Upgrade guide
+# Maintenance and upgrade guide
 
-This refresh targets `hetznercloud/hcloud ~> 1.70` and Terraform >= 1.7.
+This module requires Terraform >= 1.7 and `hetznercloud/hcloud ~> 1.70`.
 The test matrix covers Terraform 1.7.5/1.16.6 and OpenTofu 1.8.8/1.13.1.
 These are module compatibility tests; older engines are not necessarily in the provider's own supported test matrix.
 
@@ -9,20 +9,19 @@ These are module compatibility tests; older engines are not necessarily in the p
 Back up the root configuration's state and commit its dependency lock file. Upgrade the module source
 and run `terraform init -upgrade` (or `tofu init -upgrade`). Review the plan before applying it.
 Child module lock files do not constrain the consuming root configuration.
+Terraform may silently discard unknown object properties. Check property names against the generated input documentation.
 
-The minimum engine/provider versions and typed object inputs are intentional compatibility changes.
-Use the next major module release. Unknown object properties may be discarded by Terraform's object
-conversion: check property names against the generated input documentation.
-
-Existing resource names and caller-supplied map keys remain stable. Retain those keys when upgrading.
-Changes to resource identity or other immutable properties can still trigger replacement according
-to the provider; no migration can make those configuration changes intrinsically non-destructive.
+Document changes to engine or provider requirements, inputs, defaults, outputs and resource addresses.
+Release incompatible changes in a new major version. Provide `moved` blocks or explicit migration
+instructions when addresses change. Check the plan for volume replacement before changing immutable
+properties such as the location.
 
 ## Checks
 
 Run `terraform init -backend=false`, `terraform validate`, and `terraform test`
 (or the equivalent `tofu` commands). Initialize and validate the examples and
-test helpers separately. Tests mock cloud resources.
+the `tests/setup/` helper separately. CI discovers these directories from tracked Terraform files.
+Tests mock the `hcloud` provider.
 No cloud credentials are needed and no real infrastructure is created.
 
 Before a production release, exercise creation, a second no-change plan, updates, and teardown in a
